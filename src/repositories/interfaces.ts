@@ -12,6 +12,7 @@ export interface ClientRepository {
 
 export interface ProjectRepository {
   listByClient(clientId: string): Promise<Project[]>;
+  add(project: Project): Promise<void>;
 }
 
 export interface CommitRepository {

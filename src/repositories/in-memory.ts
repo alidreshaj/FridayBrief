@@ -37,6 +37,9 @@ export const projectRepository: ProjectRepository = {
   async listByClient(clientId) {
     return structuredClone(db.projects.filter((project) => project.clientId === clientId));
   },
+  async add(project) {
+    db.projects.push(structuredClone(project));
+  },
 };
 
 export const commitRepository: CommitRepository = {

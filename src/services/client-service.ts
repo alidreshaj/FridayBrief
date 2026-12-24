@@ -11,6 +11,8 @@ export const LANGUAGES: Record<string, string> = {
 };
 
 const MAX_NAME_LENGTH = 80;
+// "name" or "owner/name", using the characters GitHub allows.
+const REPO_NAME_PATTERN = /^([A-Za-z0-9-]{1,39}\/)?[A-Za-z0-9._-]{1,100}$/;
 
 export type ClientWithProjects = Client & { projects: Project[] };
 
@@ -36,6 +38,33 @@ export async function addClient(name: string, language: string): Promise<string 
     userId: getCurrentUserId(),
     name: trimmed,
     language,
+    createdAt: new Date().toISOString(),
+  });
+  return null;
+}
+
+/**
+ * Links a GitHub repository to a client, so its commits go into that client's report.
+ * A repository can belong to only one client.
+ * Returns an error message, or null on success.
+ */
+export async function addRepository(clientId: string, repoName: string): Promise<string | null> {
+  const trimmed = repoName.trim();
+  if (!REPO_NAME_PATTERN.test(trimmed)) return "Enter a repository name, for example owner/my-shop.";
+
+  const clients = await listClients();
+  if (!clients.some((client) => client.id === clientId)) return "Client not found.";
+
+  // GitHub names are not case-sensitive.
+  const owner = clients.find((client) =>
+    client.projects.some((project) => project.repoName.toLowerCase() === trimmed.toLowerCase()),
+  );
+  if (owner) return `This repository is already linked to ${owner.name}.`;
+
+  await projectRepository.add({
+    id: crypto.randomUUID(),
+    clientId,
+    repoName: trimmed,
     createdAt: new Date().toISOString(),
   });
   return null;
