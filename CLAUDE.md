@@ -62,6 +62,7 @@ Tabela ai_usage vjen më vonë, mos e krijo tani.
 - Puno me hapa të vegjël: bëj vetëm atë që është kërkuar.
 - Bëj një commit për çdo hap të kryer dhe dërgoje në GitHub (`origin/main`).
 - Commit-et dalin vetëm me emrin e përdoruesit: pa rreshtin `Co-Authored-By` dhe pa përmendje të AI-së.
+- Në fund të çdo përgjigjeje për punën trego nëse është koha për commit dhe çfarë u dërgua.
 
 ## Komandat
 
