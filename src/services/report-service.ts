@@ -19,14 +19,14 @@ export async function getReport(id: string): Promise<ReportWithClient | null> {
   if (!report) return null;
 
   const client = await clientRepository.findById(report.clientId);
-  if (!client || client.userId !== getCurrentUserId()) return null;
+  if (!client || client.userId !== (await getCurrentUserId())) return null;
 
   return { report, client };
 }
 
 /** All reports of the current user, newest week first. */
 export async function listReports(): Promise<ReportWithClient[]> {
-  const clients = await clientRepository.listByUser(getCurrentUserId());
+  const clients = await clientRepository.listByUser(await getCurrentUserId());
   const perClient = await Promise.all(
     clients.map(async (client) => {
       const reports = await reportRepository.listByClient(client.id);

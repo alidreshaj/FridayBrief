@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { getClientPageTexts } from "@/components/client-page-texts";
 import { LinkProblem } from "@/components/link-problem";
@@ -7,7 +8,11 @@ import { PrintButton } from "@/components/print-button";
 import { getSharedReport } from "@/services/report-service";
 
 // Both functions below need the report; cache() loads it once per request.
-const loadReport = cache(getSharedReport);
+const loadReport = cache(async (token: string) => {
+  // Whether a link has expired depends on the current time, so wait for a real request.
+  await connection();
+  return getSharedReport(token);
+});
 
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
   const shared = await loadReport((await params).token);

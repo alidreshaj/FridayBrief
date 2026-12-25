@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getOrigin } from "@/app/origin";
 import { ReportEditor } from "@/components/report-editor";
 import { ReportReader } from "@/components/report-reader";
 import { getReport, isLinkExpired, listSectionCommits } from "@/services/report-service";
@@ -42,10 +42,4 @@ export default async function ReportPage({ params }: PageProps<"/reports/[id]">)
       )}
     </>
   );
-}
-
-/** The address the app is open at, for example "http://localhost:3000". */
-async function getOrigin(): Promise<string> {
-  const requestHeaders = await headers();
-  return `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${requestHeaders.get("host")}`;
 }

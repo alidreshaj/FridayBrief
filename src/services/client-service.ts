@@ -10,7 +10,7 @@ const REPO_NAME_PATTERN = /^([A-Za-z0-9-]{1,39}\/)?[A-Za-z0-9._-]{1,100}$/;
 export type ClientWithProjects = Client & { projects: Project[] };
 
 export async function listClients(): Promise<ClientWithProjects[]> {
-  const clients = await clientRepository.listByUser(getCurrentUserId());
+  const clients = await clientRepository.listByUser(await getCurrentUserId());
   return Promise.all(
     clients.map(async (client) => ({
       ...client,
@@ -32,7 +32,7 @@ export async function addClient(name: string, language: string): Promise<NewClie
 
   await clientRepository.add({
     id: crypto.randomUUID(),
-    userId: getCurrentUserId(),
+    userId: await getCurrentUserId(),
     name: trimmed,
     language,
     createdAt: new Date().toISOString(),

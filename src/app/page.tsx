@@ -1,9 +1,10 @@
-import Link from "next/link";
-import { primaryButton } from "@/components/styles";
+import { Suspense } from "react";
+import { SignInButton } from "@/components/sign-in-button";
 import { TranslationExample } from "@/components/translation-example";
+import { signInAction } from "./auth-actions";
 
 /** Sign-in screen. */
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/">) {
   return (
     <main className="flex flex-1 flex-col bg-sheet">
       <div className="grid md:grid-cols-[5fr_8fr]">
@@ -18,16 +19,25 @@ export default function LoginPage() {
             Every Friday, FridayBrief turns your GitHub commits into a report in your client’s language. You read it, fix
             it and approve it.
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {/* Only a link for now. The real GitHub sign-in comes with Supabase in phase 2. */}
-            <Link href="/dashboard" className={primaryButton}>
-              Continue with GitHub
-            </Link>
+          <Suspense>
+            <SignInError searchParams={searchParams} />
+          </Suspense>
+          <form action={signInAction} className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <SignInButton />
             <span className="text-ink-muted">Your clients never need an account.</span>
-          </div>
+          </form>
         </div>
       </div>
       <TranslationExample />
     </main>
+  );
+}
+
+async function SignInError({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  if (!(await searchParams).error) return null;
+  return (
+    <p role="alert" className="mb-5 text-base font-medium text-error">
+      GitHub didn’t complete the sign-in. Please try again.
+    </p>
   );
 }
