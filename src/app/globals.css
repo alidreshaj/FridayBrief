@@ -13,6 +13,10 @@
   --color-emerald-ink: #0b4a37;
   --color-amber-tint: #f9dfa8;
   --color-amber-ink: #5e3a00;
+  --color-night: #14201b;
+  --color-night-text: #e9e4d6;
+  --color-night-muted: #a9b5ab;
+  --color-night-line: #6f8378;
   --color-line: #cfc5af;
   --color-line-strong: #8c8470;
   --color-hover: #e8dfcb;
@@ -25,6 +29,17 @@
   @keyframes thread {
     from {
       transform: scaleX(0);
+    }
+  }
+
+  /* A sentence written from left to right. */
+  --animate-write: write 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
     }
   }
 }
