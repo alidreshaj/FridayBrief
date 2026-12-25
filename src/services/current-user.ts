@@ -23,7 +23,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
  * so no service returns data to a visitor, even if src/proxy.ts lets a request through.
  */
 export async function getCurrentUserId(): Promise<string> {
-  if (!(await getCurrentUser())) redirect("/");
-  // The sample data belongs to "user-1". This becomes the real id together with the real data.
-  return "user-1";
+  const user = await getCurrentUser();
+  if (!user) redirect("/");
+  return user.id;
 }
