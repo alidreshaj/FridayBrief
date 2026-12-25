@@ -1,6 +1,7 @@
 import type { Commit, Report } from "@/types/models";
 import { CopyLink } from "./copy-link";
 import { formatDate } from "./format";
+import { secondaryButton } from "./styles";
 import { CommitList, ReportSheet, SectionTitle, SheetRow } from "./report-sheet";
 
 type Props = {
@@ -46,6 +47,9 @@ export function ReportReader({ report, commits, clientName, language, languageNa
           The report is locked. {clientName} can open it with this link. No account needed.
         </p>
         <CopyLink url={shareUrl} />
+        <a href={shareUrl} target="_blank" className={`${secondaryButton} min-h-13`}>
+          See what they see
+        </a>
         {report.expiresAt && (
           <p className="text-ink-soft">The link expires on {formatDate(report.expiresAt)}.</p>
         )}

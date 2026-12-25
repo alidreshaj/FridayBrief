@@ -108,6 +108,19 @@ export function createSampleData(now = new Date()): Database {
           sections: [{ title: "acme-shop", items: ["Sie können Ihr Passwort jetzt selbst zurücksetzen."] }],
         },
       },
+      // Its link has expired, to cover that case.
+      {
+        id: "report-4",
+        clientId: "client-1",
+        weekStart: weekStart(6),
+        status: "sent",
+        shareToken: "demo-expired",
+        expiresAt: daysFromNow(-5),
+        content: {
+          summary: "Diese Woche haben wir die Produktseiten überarbeitet.",
+          sections: [{ title: "acme-shop", items: ["Produktbilder werden jetzt größer angezeigt."] }],
+        },
+      },
     ],
   };
 }

@@ -36,6 +36,11 @@
 }
 
 @layer base {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-emerald);
     outline-offset: 3px;

@@ -1,4 +1,10 @@
-import { clientRepository, commitRepository, projectRepository, reportRepository } from "@/repositories";
+import {
+  clientRepository,
+  commitRepository,
+  projectRepository,
+  reportRepository,
+  userRepository,
+} from "@/repositories";
 import type { Client, Commit, Report } from "@/types/models";
 import { getCurrentUserId } from "./current-user";
 
@@ -101,12 +107,25 @@ export async function approveReport(id: string): Promise<ApprovalErrors | null> 
   return null;
 }
 
-/** What a client may see through a link: never a draft, never an expired link. */
-export async function getSharedReport(token: string): Promise<ReportWithClient | null> {
+export type SharedReport =
+  | { expired: false; report: Report; client: Client; authorName: string; expiresAt: string }
+  | { expired: true; language: string; authorName: string; expiresAt: string };
+
+/**
+ * What a client may see through a link: never a draft, and no content once the link has expired.
+ * Returns null when the link does not belong to any report.
+ */
+export async function getSharedReport(token: string): Promise<SharedReport | null> {
   const report = await reportRepository.findByShareToken(token);
-  if (!report || report.status === "draft") return null;
-  if (!report.expiresAt || new Date(report.expiresAt) <= new Date()) return null;
+  if (!report || report.status === "draft" || !report.expiresAt) return null;
 
   const client = await clientRepository.findById(report.clientId);
-  return client ? { report, client } : null;
+  const author = client && (await userRepository.findById(client.userId));
+  if (!client || !author) return null;
+
+  const { expiresAt } = report;
+  if (new Date(expiresAt) <= new Date()) {
+    return { expired: true, language: client.language, authorName: author.name, expiresAt };
+  }
+  return { expired: false, report, client, authorName: author.name, expiresAt };
 }

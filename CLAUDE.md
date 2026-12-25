@@ -54,7 +54,7 @@ Tabela ai_usage vjen më vonë, mos e krijo tani.
 
 ## Rregullat
 
-- Teksti në faqe dhe kodi në anglisht. Përdoruesit i shpjego shqip, me fjalë të thjeshta.
+- Teksti në faqe dhe kodi në anglisht. Përjashtim: faqja e klientit (`/r/[token]`) është krejt në gjuhën e klientit. Përdoruesit i shpjego shqip, me fjalë të thjeshta.
 - Shpjego vetëm me terma të Next.js, pa krahasime me teknologji të tjera.
 - Mos vendos çelësa ose fjalëkalime në kod ose në Git.
 - Mos shto librari pa treguar pse duhen.
