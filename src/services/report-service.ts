@@ -24,8 +24,8 @@ export async function getReport(id: string): Promise<ReportWithClient | null> {
   return { report, client };
 }
 
-/** The newest reports across all clients of the current user. */
-export async function listRecentReports(limit = 5): Promise<ReportWithClient[]> {
+/** All reports of the current user, newest week first. */
+export async function listReports(): Promise<ReportWithClient[]> {
   const clients = await clientRepository.listByUser(getCurrentUserId());
   const perClient = await Promise.all(
     clients.map(async (client) => {
@@ -33,10 +33,7 @@ export async function listRecentReports(limit = 5): Promise<ReportWithClient[]> 
       return reports.map((report) => ({ report, client }));
     }),
   );
-  return perClient
-    .flat()
-    .sort((a, b) => b.report.weekStart.localeCompare(a.report.weekStart))
-    .slice(0, limit);
+  return perClient.flat().sort((a, b) => b.report.weekStart.localeCompare(a.report.weekStart));
 }
 
 /** The commits behind each section of the report, in the same order as the sections. */
@@ -107,6 +104,10 @@ export async function approveReport(id: string): Promise<ApprovalErrors | null> 
   return null;
 }
 
+export function isLinkExpired(report: Report): boolean {
+  return report.expiresAt !== null && new Date(report.expiresAt) <= new Date();
+}
+
 export type SharedReport =
   | { expired: false; report: Report; client: Client; authorName: string; expiresAt: string }
   | { expired: true; language: string; authorName: string; expiresAt: string };
@@ -124,7 +125,7 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
   if (!client || !author) return null;
 
   const { expiresAt } = report;
-  if (new Date(expiresAt) <= new Date()) {
+  if (isLinkExpired(report)) {
     return { expired: true, language: client.language, authorName: author.name, expiresAt };
   }
   return { expired: false, report, client, authorName: author.name, expiresAt };

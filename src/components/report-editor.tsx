@@ -42,7 +42,7 @@ export function ReportEditor({ report, commits, clientName, language, languageNa
       noValidate
       className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:gap-14"
     >
-      <ReportSheet weekStart={report.weekStart} languageName={languageName} status={report.status}>
+      <ReportSheet title={`Report in ${languageName}`} weekStart={report.weekStart} status={report.status}>
         <SheetRow>
           <label className="block">
             <span className="mb-2 block font-medium">Summary</span>
