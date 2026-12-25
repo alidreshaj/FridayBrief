@@ -1,14 +1,7 @@
 import { clientRepository, projectRepository } from "@/repositories";
+import { findLanguage } from "@/types/languages";
 import type { Client, Project } from "@/types/models";
 import { getCurrentUserId } from "./current-user";
-
-export const LANGUAGES: Record<string, string> = {
-  en: "English",
-  de: "German",
-  fr: "French",
-  it: "Italian",
-  sq: "Albanian",
-};
 
 const MAX_NAME_LENGTH = 80;
 // "name" or "owner/name", using the characters GitHub allows.
@@ -26,12 +19,16 @@ export async function listClients(): Promise<ClientWithProjects[]> {
   );
 }
 
-/** Returns an error message, or null when the client was added. */
-export async function addClient(name: string, language: string): Promise<string | null> {
+export type NewClientErrors = { name?: string; language?: string };
+
+/** Returns the errors per field, or null when the client was added. */
+export async function addClient(name: string, language: string): Promise<NewClientErrors | null> {
   const trimmed = name.trim();
-  if (!trimmed) return "Enter a client name.";
-  if (trimmed.length > MAX_NAME_LENGTH) return `Use at most ${MAX_NAME_LENGTH} characters.`;
-  if (!Object.hasOwn(LANGUAGES, language)) return "Choose a language from the list.";
+  const errors: NewClientErrors = {};
+  if (!trimmed) errors.name = "Enter your client’s name.";
+  else if (trimmed.length > MAX_NAME_LENGTH) errors.name = `Use at most ${MAX_NAME_LENGTH} characters.`;
+  if (!findLanguage(language)) errors.language = "Choose the language your client reads.";
+  if (errors.name || errors.language) return errors;
 
   await clientRepository.add({
     id: crypto.randomUUID(),
