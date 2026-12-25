@@ -11,12 +11,22 @@
   --color-emerald-deep: #08432f;
   --color-emerald-tint: #d5e7dd;
   --color-emerald-ink: #0b4a37;
+  --color-amber-tint: #f9dfa8;
+  --color-amber-ink: #5e3a00;
   --color-line: #cfc5af;
   --color-line-strong: #8c8470;
   --color-hover: #e8dfcb;
   --color-error: #9b2c1f;
 
   --shadow-sheet: 0 1px 1px rgb(60 45 20 / 0.08), 0 24px 48px -24px rgb(60 45 20 / 0.28);
+
+  /* The line that runs from a commit into the letter. */
+  --animate-thread: thread 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  @keyframes thread {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 @theme inline {

@@ -42,7 +42,7 @@ export function AddClientForm() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           aria-invalid={state.errors?.name ? true : undefined}
-          className={`${field} mt-2 min-h-13`}
+          className={`${field} mt-2 min-h-13 text-[17px]`}
         />
         {state.errors?.name && (
           <span role="alert" className="mt-2 block font-normal text-error">

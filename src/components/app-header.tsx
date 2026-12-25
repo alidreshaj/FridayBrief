@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { NavLink } from "./nav-link";
 
 export function AppHeader() {
   return (
@@ -8,12 +10,10 @@ export function AppHeader() {
       </Link>
       {/* The Dashboard link is added together with that screen. */}
       <nav aria-label="Main">
-        <Link
-          href="/clients"
-          className="flex min-h-11 items-center font-medium underline decoration-2 underline-offset-[7px]"
-        >
-          Clients
-        </Link>
+        {/* The current path is only known at request time on pages like /reports/[id]. */}
+        <Suspense>
+          <NavLink href="/clients" label="Clients" />
+        </Suspense>
       </nav>
     </header>
   );
