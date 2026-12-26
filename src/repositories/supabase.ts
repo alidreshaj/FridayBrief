@@ -1,17 +1,15 @@
-import type { Client, Commit, Project, Report, ReportContent, ReportStatus, User } from "@/types/models";
+import type { Client, Commit, Project, Report, ReportContent, ReportStatus, SharedReport } from "@/types/models";
 import type {
   ClientRepository,
   CommitRepository,
   ProjectRepository,
   ReportRepository,
-  UserRepository,
 } from "./interfaces";
-import { createSupabaseClient } from "./supabase-client";
+import { createSupabaseClient, createVisitorClient } from "./supabase-client";
 
 // Reads and saves in the Supabase database. Row Level Security also checks every
 // request there, so a user never reaches the rows of someone else.
 
-type UserRow = { id: string; name: string; email: string; github_username: string; created_at: string };
 type ClientRow = { id: string; user_id: string; name: string; language: string; created_at: string };
 type ProjectRow = { id: string; client_id: string; repo_name: string; created_at: string };
 type CommitRow = { id: string; project_id: string; sha: string; message: string; committed_at: string };
@@ -25,16 +23,11 @@ type ReportRow = {
   expires_at: string | null;
 };
 
-const PERMISSION_DENIED = "42501";
-
-export const userRepository: UserRepository = {
-  async findById(id) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
-    if (error) throw databaseError(error);
-    return data && toUser(data);
-  },
-};
+/** The database leaves out the last three once the link has expired. */
+type SharedReportRow = { language: string; author_name: string; expires_at: string } & (
+  | { client_name: string; week_start: string; content: ReportContent }
+  | { client_name: null; week_start: null; content: null }
+);
 
 export const clientRepository: ClientRepository = {
   async listByUser(userId) {
@@ -117,13 +110,14 @@ export const reportRepository: ReportRepository = {
     return data && toReport(data);
   },
 
-  async findByShareToken(token) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("reports").select("*").eq("share_token", token).maybeSingle();
-    // Visitors who are not signed in may not read reports yet, so for them no link exists.
-    if (error?.code === PERMISSION_DENIED) return null;
+  async findShared(token) {
+    if (!isUuid(token)) return null;
+    // Visitors cannot read the tables, only this one function in the database.
+    const { data, error } = await createVisitorClient()
+      .rpc("get_shared_report", { token })
+      .maybeSingle<SharedReportRow>();
     if (error) throw databaseError(error);
-    return data && toReport(data);
+    return data && toSharedReport(data);
   },
 
   async update(report) {
@@ -141,16 +135,6 @@ export const reportRepository: ReportRepository = {
 };
 
 // The database uses snake_case names, the app camelCase.
-
-function toUser(row: UserRow): User {
-  return {
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    githubUsername: row.github_username,
-    createdAt: row.created_at,
-  };
-}
 
 function toClient(row: ClientRow): Client {
   return { id: row.id, userId: row.user_id, name: row.name, language: row.language, createdAt: row.created_at };
@@ -180,6 +164,12 @@ function toReport(row: ReportRow): Report {
     shareToken: row.share_token,
     expiresAt: row.expires_at,
   };
+}
+
+function toSharedReport(row: SharedReportRow): SharedReport {
+  const link = { language: row.language, authorName: row.author_name, expiresAt: row.expires_at };
+  if (row.content === null) return { ...link, expired: true };
+  return { ...link, expired: false, clientName: row.client_name, weekStart: row.week_start, content: row.content };
 }
 
 /** Ids can come from the address bar. The database refuses anything that is not a UUID. */

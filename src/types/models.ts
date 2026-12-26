@@ -56,3 +56,9 @@ export type Report = {
   shareToken: string | null;
   expiresAt: string | null;
 };
+
+/** What a client sees through a link. Once the link has expired, the text is no longer included. */
+export type SharedReport = { language: string; authorName: string; expiresAt: string } & (
+  | { expired: false; clientName: string; weekStart: string; content: ReportContent }
+  | { expired: true }
+);

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 /** Connects to Supabase as the signed-in user. Create a new one per request: it reads that request's cookies. */
@@ -17,5 +18,12 @@ export async function createSupabaseClient() {
         }
       },
     },
+  });
+}
+
+/** Connects as a visitor who is not signed in, whoever opens the page. */
+export function createVisitorClient() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 }

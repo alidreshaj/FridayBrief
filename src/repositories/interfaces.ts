@@ -1,8 +1,4 @@
-import type { Client, Commit, Project, Report, User } from "@/types/models";
-
-export interface UserRepository {
-  findById(id: string): Promise<User | null>;
-}
+import type { Client, Commit, Project, Report, SharedReport } from "@/types/models";
 
 export interface ClientRepository {
   listByUser(userId: string): Promise<Client[]>;
@@ -22,6 +18,7 @@ export interface CommitRepository {
 export interface ReportRepository {
   listByClient(clientId: string): Promise<Report[]>;
   findById(id: string): Promise<Report | null>;
-  findByShareToken(token: string): Promise<Report | null>;
+  /** Works without signing in, for the client who opens the link. */
+  findShared(token: string): Promise<SharedReport | null>;
   update(report: Report): Promise<void>;
 }

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   const shared = await loadReport((await params).token);
   return {
     // The browser also suggests this title as the PDF's file name.
-    title: shared && !shared.expired ? { absolute: getClientPageTexts(shared.client.language).title(shared.client.name) } : "Report",
+    title: shared && !shared.expired ? { absolute: getClientPageTexts(shared.language).title(shared.clientName) } : "Report",
     // The link is private: keep it out of search engines and out of other sites' logs.
     robots: { index: false, follow: false },
     referrer: "no-referrer",
@@ -29,8 +29,7 @@ export default async function ClientPage({ params }: PageProps<"/r/[token]">) {
   const shared = await loadReport((await params).token);
   if (!shared) notFound();
 
-  const { authorName } = shared;
-  const language = shared.expired ? shared.language : shared.client.language;
+  const { authorName, language } = shared;
   const texts = getClientPageTexts(language);
   const expiresOn = formatDay(shared.expiresAt, texts.locale);
 
@@ -38,23 +37,23 @@ export default async function ClientPage({ params }: PageProps<"/r/[token]">) {
     return <LinkProblem lang={language} title={texts.expiredTitle} body={texts.expiredBody(expiresOn, authorName)} />;
   }
 
-  const { report, client } = shared;
+  const { clientName, weekStart, content } = shared;
   return (
     <article lang={language} className="break-words">
       <header className="flex flex-wrap justify-between gap-x-6 text-base">
         <span className="font-medium">{authorName}</span>
-        <span className="text-ink-soft">{formatFriday(report.weekStart, texts.locale)}</span>
+        <span className="text-ink-soft">{formatFriday(weekStart, texts.locale)}</span>
       </header>
 
       <h1 className="mt-14 mb-4 font-serif text-xl md:mt-28 md:text-2xl print:mt-10 print:text-xl">
-        {texts.title(client.name)}
+        {texts.title(clientName)}
       </h1>
       <p className="font-serif text-[35px] leading-[1.1] font-light tracking-tighter text-pretty md:text-[62px] print:text-[28pt]">
-        {report.content.summary}
+        {content.summary}
       </p>
 
       <div className="mt-14 space-y-11 md:mt-24 md:space-y-16 print:mt-10 print:space-y-8">
-        {report.content.sections.map((section) => (
+        {content.sections.map((section) => (
           <section key={section.title} className="relative grid gap-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
             {/* The end of the commit line, arriving from off the page. */}
             <span
