@@ -15,11 +15,12 @@ export type ReportWithClient = { report: Report; client: Client };
 
 /** A report of the current user, or null if it does not exist or is not theirs. */
 export async function getReport(id: string): Promise<ReportWithClient | null> {
+  const userId = await getCurrentUserId();
   const report = await reportRepository.findById(id);
   if (!report) return null;
 
   const client = await clientRepository.findById(report.clientId);
-  if (!client || client.userId !== (await getCurrentUserId())) return null;
+  if (!client || client.userId !== userId) return null;
 
   return { report, client };
 }

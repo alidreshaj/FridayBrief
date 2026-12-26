@@ -32,6 +32,7 @@ Ekranet nuk flasin drejtpërdrejt me databazën ose AI-në, gjithmonë kalojnë 
 
 Diagrami: `docs/Deshmia - Diagrami i databazes.pdf`.
 Tabelat dhe Row Level Security: `supabase/migrations/`.
+Të dhëna prove, vetëm me dorë: `supabase/test-data/`.
 
 - users: id, name, email, github_username, ai_plan_price (fazë e mëvonshme), created_at
 - clients: id, user_id, name, language, created_at
