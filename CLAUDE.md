@@ -62,7 +62,7 @@ Tabela ai_usage vjen më vonë, mos e krijo tani.
 - Mos shto librari pa treguar pse duhen.
 - Mos kalo te faza tjetër pa miratim.
 - Puno me hapa të vegjël: bëj vetëm atë që është kërkuar.
-- Bëj një commit për çdo hap të kryer dhe dërgoje në GitHub (`origin/main`).
+- Mos bëj commit ose push pa konfirmimin e përdoruesit. Pasi ta konfirmojë: një commit për çdo hap, i dërguar në GitHub (`origin/main`).
 - Commit-et dalin vetëm me emrin e përdoruesit: pa rreshtin `Co-Authored-By` dhe pa përmendje të AI-së.
 - Në fund të çdo përgjigjeje për punën trego nëse është koha për commit dhe çfarë u dërgua.
 
