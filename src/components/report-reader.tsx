@@ -2,7 +2,7 @@ import type { Commit, Report } from "@/types/models";
 import { CopyLink } from "./copy-link";
 import { formatDate } from "./format";
 import { ReportSheet, ReportText } from "./report-sheet";
-import { secondaryButton } from "./styles";
+import { primaryButton, secondaryButton } from "./styles";
 
 type Props = {
   report: Report;
@@ -37,8 +37,11 @@ export function ReportReader({ report, commits, clientName, language, languageNa
         ) : (
           <>
             <p className="text-ink-soft">
-              The report is locked. {clientName} can open it with this link. No account needed.
+              The report is locked. Send it to {clientName} as a PDF, or as a link that opens without an account.
             </p>
+            <a href={`${shareUrl}#print`} target="_blank" className={`${primaryButton} mt-2`}>
+              Download PDF
+            </a>
             <CopyLink url={shareUrl} />
             <a href={shareUrl} target="_blank" className={`${secondaryButton} min-h-13`}>
               Open client page

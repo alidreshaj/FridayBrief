@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { field, primaryButton } from "./styles";
+import { field, secondaryButton } from "./styles";
 
 export function CopyLink({ url }: { url: string }) {
   const input = useRef<HTMLInputElement>(null);
@@ -24,7 +24,7 @@ export function CopyLink({ url }: { url: string }) {
         Client link
         <input ref={input} readOnly value={url} className={`${field} mt-2 min-h-12 font-mono text-[15px]`} />
       </label>
-      <button type="button" onClick={copy} className={primaryButton}>
+      <button type="button" onClick={copy} className={`${secondaryButton} min-h-13`}>
         <span aria-live="polite">{label}</span>
       </button>
     </>
