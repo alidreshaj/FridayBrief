@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Commit, Report, ReportStatus } from "@/types/models";
-import { formatWeek } from "./format";
+import { commitTitle, formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
 
 // The "letter": commits in the left margin, report text on a sheet of paper.
@@ -78,7 +78,7 @@ export function CommitList({ commits }: { commits: Commit[] }) {
     <ul aria-label="Commits" className="font-mono text-[13.5px]">
       {commits.map((commit) => (
         <li key={commit.id} className="flex min-h-7.5 items-center gap-3">
-          <span className="min-w-0 break-words">{commit.message}</span>
+          <span className="min-w-0 break-words">{commitTitle(commit.message)}</span>
           <span
             aria-hidden
             className="hidden h-px min-w-6 flex-1 origin-left animate-thread bg-line-strong motion-reduce:animate-none lg:block"

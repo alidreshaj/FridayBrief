@@ -17,6 +17,8 @@ export interface ProjectRepository {
 
 export interface CommitRepository {
   listByProjectSince(projectId: string, since: Date): Promise<Commit[]>;
+  /** Saves the commits that are not saved yet and returns how many there were. */
+  addNew(commits: Commit[]): Promise<number>;
 }
 
 export interface ReportRepository {

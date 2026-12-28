@@ -1,14 +1,54 @@
 import { listCommits, type GitHubCommit } from "@/integrations/github";
-import { userRepository } from "@/repositories";
+import { commitRepository, userRepository } from "@/repositories";
+import type { Project } from "@/types/models";
+import { listClients } from "./client-service";
 import { getCurrentUserId } from "./current-user";
+import { startOfWeek } from "./week";
 
-export type GitHubCommits = { commits: GitHubCommit[]; error?: undefined } | { error: string };
+export type CommitUpdate = {
+  /** How many commits were not saved before. */
+  added: number;
+  /** One message for each repository that could not be read. */
+  errors: string[];
+};
+
+/** Copies this week's commits from GitHub into the database, for every linked repository. */
+export async function updateWeekCommits(): Promise<CommitUpdate> {
+  const monday = startOfWeek(new Date());
+  const projects = (await listClients()).flatMap((client) => client.projects);
+  if (projects.length === 0) return { added: 0, errors: ["Link a repository to a client first."] };
+
+  // One repository that fails must not stop the others.
+  const results = await Promise.all(projects.map((project) => updateProjectCommits(project, monday)));
+  return {
+    added: results.reduce((sum, { added }) => sum + added, 0),
+    errors: results.flatMap(({ error }) => error ?? []),
+  };
+}
+
+async function updateProjectCommits(project: Project, since: Date): Promise<{ added: number; error?: string }> {
+  let result: GitHubCommits;
+  try {
+    result = await readGitHubCommits(project.repoName, since);
+  } catch (error) {
+    console.error(error);
+    return { added: 0, error: `Could not reach GitHub for ${project.repoName}. Try again in a moment.` };
+  }
+  if (result.error !== undefined) return { added: 0, error: result.error };
+
+  const added = await commitRepository.addNew(
+    result.commits.map((commit) => ({ ...commit, id: crypto.randomUUID(), projectId: project.id })),
+  );
+  return { added };
+}
+
+type GitHubCommits = { commits: GitHubCommit[]; error?: undefined } | { error: string };
 
 /**
  * Reads the current user's own commits in a repository, straight from GitHub.
  * `repoName` is "owner/name", or only "name" for a repository in the user's own account.
  */
-export async function readGitHubCommits(repoName: string, since: Date): Promise<GitHubCommits> {
+async function readGitHubCommits(repoName: string, since: Date): Promise<GitHubCommits> {
   // The name GitHub confirmed at sign-up. It comes from the database, where users cannot change it.
   const user = await userRepository.findById(await getCurrentUserId());
   if (!user) return { error: "User not found." };

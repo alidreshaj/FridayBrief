@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ClientWeek } from "@/services/dashboard-service";
 import type { ReportWithClient } from "@/services/report-service";
-import { formatWeek } from "./format";
+import { commitTitle, formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
 
 const heading = "mb-2 font-serif text-[25px] tracking-tight";
@@ -36,7 +36,7 @@ export function AlsoThisWeek({ clientWeeks }: { clientWeeks: ClientWeek[] }) {
               {commits.length > 0 ? (
                 <ul aria-label="Commits" className="mt-2 font-mono text-[13px] leading-6 break-words text-ink-muted">
                   {commits.map((commit) => (
-                    <li key={commit.id}>{commit.message}</li>
+                    <li key={commit.id}>{commitTitle(commit.message)}</li>
                   ))}
                 </ul>
               ) : (

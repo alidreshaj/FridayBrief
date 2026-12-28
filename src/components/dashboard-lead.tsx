@@ -57,8 +57,8 @@ function NothingToReview({ dashboard: { clientWeeks, weekStart } }: { dashboard:
   if (active.length === 0) {
     return (
       <Message
-        title="A quiet week. Nothing to send."
-        text={`None of your repositories had commits in the week of ${formatWeek(weekStart)}, so there are no reports to write.`}
+        title="A quiet week so far."
+        text={`There are no commits for the week of ${formatWeek(weekStart)} yet. Get this week’s commits to check GitHub.`}
       />
     );
   }

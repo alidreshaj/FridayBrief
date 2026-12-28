@@ -103,6 +103,27 @@ export const commitRepository: CommitRepository = {
     if (error) throw databaseError(error);
     return data.map(toCommit);
   },
+
+  async addNew(commits) {
+    if (commits.length === 0) return 0;
+    const supabase = await createSupabaseClient();
+    const rows = commits.map(
+      (commit): CommitRow => ({
+        id: commit.id,
+        project_id: commit.projectId,
+        sha: commit.sha,
+        message: commit.message,
+        committed_at: commit.committedAt,
+      }),
+    );
+    // The database skips a commit that the project already has, and returns only the new ones.
+    const { data, error } = await supabase
+      .from("commits")
+      .upsert(rows, { onConflict: "project_id,sha", ignoreDuplicates: true })
+      .select("id");
+    if (error) throw databaseError(error);
+    return data.length;
+  },
 };
 
 export const reportRepository: ReportRepository = {
