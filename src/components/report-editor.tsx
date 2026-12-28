@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { submitReportAction, type ReportFormState } from "@/app/(app)/reports/[id]/actions";
 import type { Commit, Report } from "@/types/models";
-import { CommitList, ReportSheet, SectionTitle, SheetRow } from "./report-sheet";
+import { CommitList } from "./commit-list";
+import { ReportSheet, SectionTitle, SheetRow } from "./report-sheet";
 import { field, primaryButton, secondaryButton } from "./styles";
 
 type Props = {

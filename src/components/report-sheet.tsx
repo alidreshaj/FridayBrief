@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { commitTitle } from "@/types/commits";
 import type { Commit, Report, ReportStatus } from "@/types/models";
+import { CommitList } from "./commit-list";
 import { formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
 
@@ -35,7 +35,7 @@ export function ReportSheet({ title, weekStart, status, children }: SheetProps) 
 export function SheetRow({ margin, children }: { margin?: ReactNode; children: ReactNode }) {
   return (
     <div className="relative grid gap-3 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-0">
-      <div className="px-6 empty:hidden lg:px-0 lg:empty:block">{margin}</div>
+      <div className="px-6 empty:hidden lg:pr-8 lg:pl-0 lg:empty:block">{margin}</div>
       <div className="min-w-0 px-6 lg:px-12">{children}</div>
     </div>
   );
@@ -76,23 +76,6 @@ export function ReportText({ report, commits, language }: TextProps) {
         </SheetRow>
       ))}
     </>
-  );
-}
-
-export function CommitList({ commits }: { commits: Commit[] }) {
-  if (commits.length === 0) return null;
-  return (
-    <ul aria-label="Commits" className="font-mono text-[13.5px]">
-      {commits.map((commit) => (
-        <li key={commit.id} className="flex min-h-7.5 items-center gap-3">
-          <span className="min-w-0 break-words">{commitTitle(commit.message)}</span>
-          <span
-            aria-hidden
-            className="hidden h-px min-w-6 flex-1 origin-left animate-thread bg-line-strong motion-reduce:animate-none lg:block"
-          />
-        </li>
-      ))}
-    </ul>
   );
 }
 

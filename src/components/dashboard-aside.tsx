@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ClientWeek } from "@/services/dashboard-service";
 import type { ReportWithClient } from "@/services/report-service";
-import { commitTitle } from "@/types/commits";
+import { CommitList } from "./commit-list";
 import { formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
 import { WriteDraft } from "./write-draft";
@@ -15,7 +15,7 @@ export function AlsoThisWeek({ clientWeeks }: { clientWeeks: ClientWeek[] }) {
       <h2 className={heading}>Also this week</h2>
       <ul className="divide-y divide-line">
         {clientWeeks.map(({ client, projects, report }) => {
-          const commits = projects.flatMap((project) => project.commits);
+          const active = projects.filter((project) => project.commits.length > 0);
           return (
             <li key={client.id} className="py-4">
               <div className="flex items-center justify-between gap-3">
@@ -32,21 +32,22 @@ export function AlsoThisWeek({ clientWeeks }: { clientWeeks: ClientWeek[] }) {
                 {report ? (
                   <StatusBadge status={report.status} />
                 ) : (
-                  <span className="shrink-0 text-ink-muted">{commits.length > 0 ? "No draft yet" : "Quiet week"}</span>
+                  <span className="shrink-0 text-ink-muted">{active.length > 0 ? "No draft yet" : "Quiet week"}</span>
                 )}
               </div>
-              {commits.length > 0 ? (
-                <ul aria-label="Commits" className="mt-2 font-mono text-[13px] leading-6 break-words text-ink-muted">
-                  {commits.map((commit) => (
-                    <li key={commit.id}>{commitTitle(commit.message)}</li>
-                  ))}
-                </ul>
+              {active.length > 0 ? (
+                active.map((project) => (
+                  <div key={project.id} className="mt-5">
+                    <p className="mb-3 font-serif text-lg wrap-anywhere text-emerald italic">{project.repoName}</p>
+                    <CommitList commits={project.commits} />
+                  </div>
+                ))
               ) : (
                 <p className="mt-1.5 text-ink-muted">
                   {projects.length > 0 ? "No commits this week." : "No repository linked yet."}
                 </p>
               )}
-              {!report && commits.length > 0 && <WriteDraft clientId={client.id} clientName={client.name} />}
+              {!report && active.length > 0 && <WriteDraft clientId={client.id} clientName={client.name} />}
             </li>
           );
         })}

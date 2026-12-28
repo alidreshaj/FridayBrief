@@ -9,7 +9,7 @@ export function WriteDraft({ clientId, clientName }: { clientId: string; clientN
   const [error, send, pending] = useActionState(writeDraftAction.bind(null, clientId), null);
 
   return (
-    <form action={send} className="mt-3">
+    <form action={send} className="mt-5">
       <button disabled={pending} className={secondaryButton}>
         {pending ? "Writing…" : "Write draft"}
         <span className="sr-only"> for {clientName}</span>
