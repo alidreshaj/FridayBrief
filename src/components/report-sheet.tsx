@@ -68,9 +68,11 @@ export function ReportText({ report, commits, language }: TextProps) {
           <h2>
             <SectionTitle>{section.title}</SectionTitle>
           </h2>
-          <ul lang={language} className="mt-3 space-y-3.5 font-serif text-xl leading-normal break-words">
+          <ul lang={language} className="mt-2 divide-y divide-line font-serif text-xl leading-normal">
             {section.items.map((item, itemIndex) => (
-              <li key={itemIndex}>{item}</li>
+              <li key={itemIndex} className="py-4 wrap-anywhere">
+                {item}
+              </li>
             ))}
           </ul>
         </SheetRow>

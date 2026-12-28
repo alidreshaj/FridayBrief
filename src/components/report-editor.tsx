@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { submitReportAction, type ReportFormState } from "@/app/(app)/reports/[id]/actions";
 import type { Commit, Report } from "@/types/models";
 import { CommitList } from "./commit-list";
+import { PointsField } from "./points-field";
 import { ReportSheet, SectionTitle, SheetRow } from "./report-sheet";
 import { field, primaryButton, secondaryButton } from "./styles";
 
@@ -18,7 +19,10 @@ type Props = {
 
 export function ReportEditor({ report, commits, clientName, language, languageName }: Props) {
   const [summary, setSummary] = useState(report.content.summary);
-  const [points, setPoints] = useState(() => report.content.sections.map((section) => section.items.join("\n")));
+  const [points, setPoints] = useState(() =>
+    // A section without points still needs one empty row to write in.
+    report.content.sections.map(({ items }) => (items.length > 0 ? items : [""])),
+  );
   const [changed, setChanged] = useState(false);
   const [state, send, pending] = useActionState(async (_: ReportFormState, formData: FormData) => {
     const result = await submitReportAction(report.id, formData);
@@ -63,23 +67,24 @@ export function ReportEditor({ report, commits, clientName, language, languageNa
 
         {report.content.sections.map((section, index) => (
           <SheetRow key={section.title} margin={<CommitList commits={commits[index]} />}>
-            <label className="block">
-              <span className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-                <SectionTitle>{section.title}</SectionTitle>
-                <span className="text-sm text-ink-muted">One point per line</span>
-              </span>
-              <textarea
-                name="points"
-                lang={language}
-                rows={3}
-                readOnly={pending}
-                value={points[index]}
-                onChange={(event) => setPoints(points.map((text, i) => (i === index ? event.target.value : text)))}
-                aria-invalid={errors?.sections?.[index] ? true : undefined}
-                className={`${field} field-sizing-content py-3 font-serif text-xl`}
-              />
-              <FieldError text={errors?.sections?.[index]} />
-            </label>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+              <SectionTitle>{section.title}</SectionTitle>
+              <span className="text-sm text-ink-muted">Press Enter for a new point</span>
+            </div>
+            <PointsField
+              label={`Points for ${section.title}`}
+              points={points[index]}
+              onChange={(sectionPoints) => {
+                setPoints(points.with(index, sectionPoints));
+                setChanged(true);
+              }}
+              language={language}
+              readOnly={pending}
+              invalid={Boolean(errors?.sections?.[index])}
+            />
+            {/* The server reads one field per section, with one point per line. */}
+            <input type="hidden" name="points" value={points[index].join("\n")} />
+            <FieldError text={errors?.sections?.[index]} />
           </SheetRow>
         ))}
       </ReportSheet>
