@@ -1,15 +1,17 @@
-import type { Client, Commit, Project, Report, ReportContent, ReportStatus, SharedReport } from "@/types/models";
+import type { Client, Commit, Project, Report, ReportContent, ReportStatus, SharedReport, User } from "@/types/models";
 import type {
   ClientRepository,
   CommitRepository,
   ProjectRepository,
   ReportRepository,
+  UserRepository,
 } from "./interfaces";
 import { createSupabaseClient, createVisitorClient } from "./supabase-client";
 
 // Reads and saves in the Supabase database. Row Level Security also checks every
 // request there, so a user never reaches the rows of someone else.
 
+type UserRow = { id: string; name: string; email: string; github_username: string; created_at: string };
 type ClientRow = { id: string; user_id: string; name: string; language: string; created_at: string };
 type ProjectRow = { id: string; client_id: string; repo_name: string; created_at: string };
 type CommitRow = { id: string; project_id: string; sha: string; message: string; committed_at: string };
@@ -28,6 +30,15 @@ type SharedReportRow = { language: string; author_name: string; expires_at: stri
   | { client_name: string; week_start: string; content: ReportContent }
   | { client_name: null; week_start: null; content: null }
 );
+
+export const userRepository: UserRepository = {
+  async findById(id) {
+    const supabase = await createSupabaseClient();
+    const { data, error } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
+    if (error) throw databaseError(error);
+    return data && toUser(data);
+  },
+};
 
 export const clientRepository: ClientRepository = {
   async listByUser(userId) {
@@ -135,6 +146,16 @@ export const reportRepository: ReportRepository = {
 };
 
 // The database uses snake_case names, the app camelCase.
+
+function toUser(row: UserRow): User {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    githubUsername: row.github_username,
+    createdAt: row.created_at,
+  };
+}
 
 function toClient(row: ClientRow): Client {
   return { id: row.id, userId: row.user_id, name: row.name, language: row.language, createdAt: row.created_at };

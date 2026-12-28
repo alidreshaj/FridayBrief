@@ -23,7 +23,7 @@ Me shtresa, në një projekt të vetëm Next.js:
 - `src/components/`: pjesët e pamjes
 - `src/services/`: logjika
 - `src/repositories/`: leximi dhe ruajtja e të dhënave
-- `src/integrations/`: GitHub, AI dhe email (krijohet në fazën 3)
+- `src/integrations/`: GitHub, më vonë AI dhe email
 - `src/types/`: tipet
 
 Ekranet nuk flasin drejtpërdrejt me databazën ose AI-në, gjithmonë kalojnë nga services.

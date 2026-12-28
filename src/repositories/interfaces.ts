@@ -1,4 +1,8 @@
-import type { Client, Commit, Project, Report, SharedReport } from "@/types/models";
+import type { Client, Commit, Project, Report, SharedReport, User } from "@/types/models";
+
+export interface UserRepository {
+  findById(id: string): Promise<User | null>;
+}
 
 export interface ClientRepository {
   listByUser(userId: string): Promise<Client[]>;

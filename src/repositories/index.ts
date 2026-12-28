@@ -4,4 +4,5 @@ export {
   commitRepository,
   projectRepository,
   reportRepository,
+  userRepository,
 } from "./supabase";
