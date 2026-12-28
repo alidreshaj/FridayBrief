@@ -1,4 +1,5 @@
 import type { Client, Commit, Project, Report, SharedReport, User } from "@/types/models";
+import type { Schedule } from "@/types/schedule";
 
 export interface UserRepository {
   findById(id: string): Promise<User | null>;
@@ -28,4 +29,10 @@ export interface ReportRepository {
   findShared(token: string): Promise<SharedReport | null>;
   add(report: Report): Promise<void>;
   update(report: Report): Promise<void>;
+}
+
+export interface ScheduleRepository {
+  findByUser(userId: string): Promise<Schedule | null>;
+  /** Adds the user's schedule, or replaces the one they have. */
+  save(userId: string, schedule: Schedule): Promise<void>;
 }

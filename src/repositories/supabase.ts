@@ -1,9 +1,11 @@
 import type { Client, Commit, Project, Report, ReportContent, ReportStatus, SharedReport, User } from "@/types/models";
+import type { Schedule } from "@/types/schedule";
 import type {
   ClientRepository,
   CommitRepository,
   ProjectRepository,
   ReportRepository,
+  ScheduleRepository,
   UserRepository,
 } from "./interfaces";
 import { createSupabaseClient, createVisitorClient } from "./supabase-client";
@@ -24,6 +26,8 @@ type ReportRow = {
   share_token: string | null;
   expires_at: string | null;
 };
+
+type ScheduleRow = { user_id: string; enabled: boolean; day: number; hour: number; time_zone: string };
 
 /** The database leaves out the last three once the link has expired. */
 type SharedReportRow = { language: string; author_name: string; expires_at: string } & (
@@ -181,6 +185,28 @@ export const reportRepository: ReportRepository = {
   },
 };
 
+export const scheduleRepository: ScheduleRepository = {
+  async findByUser(userId) {
+    const supabase = await createSupabaseClient();
+    const { data, error } = await supabase.from("schedules").select("*").eq("user_id", userId).maybeSingle();
+    if (error) throw databaseError(error);
+    return data && toSchedule(data);
+  },
+
+  async save(userId, schedule) {
+    const supabase = await createSupabaseClient();
+    const row: ScheduleRow = {
+      user_id: userId,
+      enabled: schedule.enabled,
+      day: schedule.day,
+      hour: schedule.hour,
+      time_zone: schedule.timeZone,
+    };
+    const { error } = await supabase.from("schedules").upsert(row);
+    if (error) throw databaseError(error);
+  },
+};
+
 // The database uses snake_case names, the app camelCase.
 
 function toUser(row: UserRow): User {
@@ -221,6 +247,10 @@ function toReport(row: ReportRow): Report {
     shareToken: row.share_token,
     expiresAt: row.expires_at,
   };
+}
+
+function toSchedule(row: ScheduleRow): Schedule {
+  return { enabled: row.enabled, day: row.day, hour: row.hour, timeZone: row.time_zone };
 }
 
 function toSharedReport(row: SharedReportRow): SharedReport {

@@ -16,6 +16,7 @@ export function AppHeader() {
           <Suspense>
             <NavLink href="/dashboard" label="Dashboard" />
             <NavLink href="/clients" label="Clients" />
+            <NavLink href="/schedule" label="Schedule" />
           </Suspense>
         </nav>
         <Suspense>

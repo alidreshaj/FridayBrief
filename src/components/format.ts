@@ -17,6 +17,16 @@ export function formatDay(isoDate: string): string {
   return `${weekday.format(date)} ${dayAndMonth.format(date)}`;
 }
 
+/** The date without the year, for example "1 January". */
+export function formatDayAndMonth(isoDate: string): string {
+  return dayAndMonth.format(new Date(isoDate));
+}
+
+/** A full hour, for example "09:00". */
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
 /** Monday to Friday of the week, for example "21–25 December". */
 export function formatWeek(weekStart: string): string {
   const monday = new Date(weekStart);

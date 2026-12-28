@@ -39,6 +39,7 @@ Të dhëna prove, vetëm me dorë: `supabase/test-data/`.
 - projects: id, client_id, repo_name, created_at
 - commits: id, project_id, sha, message, committed_at
 - reports: id, client_id, week_start, content (jsonb), status, share_token, expires_at
+- schedules: user_id, enabled, day (5–7, e premte–e diel), hour, time_zone
 
 Statuset e raportit: draft, approved, sent. Klienti nuk sheh asnjë draft.
 Unike: commits (project_id, sha), reports (client_id, week_start).

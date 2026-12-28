@@ -39,5 +39,5 @@ function redirectTo(path: string, request: NextRequest, response: NextResponse) 
 
 // The client page (/r/...) is not listed: clients have no account.
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/clients/:path*", "/reports/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/clients/:path*", "/reports/:path*", "/schedule/:path*"],
 };

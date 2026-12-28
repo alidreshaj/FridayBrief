@@ -17,6 +17,7 @@
   --color-night-text: #e9e4d6;
   --color-night-muted: #a9b5ab;
   --color-night-line: #6f8378;
+  --color-envelope: #ead9b6;
   --color-line: #cfc5af;
   --color-line-strong: #8c8470;
   --color-hover: #e8dfcb;
@@ -42,6 +43,15 @@
       clip-path: inset(0);
     }
   }
+
+  /* A postmark pressed onto an envelope. */
+  --animate-postmark: postmark 0.35s cubic-bezier(0.3, 0, 0.2, 1);
+  @keyframes postmark {
+    from {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
 }
 
 @theme inline {
@@ -60,5 +70,50 @@
     outline: 3px solid var(--color-emerald);
     outline-offset: 3px;
     border-radius: 4px;
+  }
+}
+
+/* The hour of the schedule. Chrome and Safari need other names than Firefox for the same parts. */
+@utility hour-slider {
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(var(--color-line-strong), var(--color-line-strong)) center / calc(100% - 28px) 2px no-repeat;
+
+  &::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    appearance: none;
+    border: 6px solid var(--color-sheet);
+    border-radius: 50%;
+    background: var(--color-emerald);
+    box-shadow: 0 0 0 2px var(--color-emerald);
+  }
+
+  /* Mark the handle, not the whole line, when the keyboard is used. */
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-emerald);
+    outline-offset: 5px;
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-emerald);
+    outline-offset: 5px;
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 6px solid var(--color-sheet);
+    border-radius: 50%;
+    background: var(--color-emerald);
+    box-shadow: 0 0 0 2px var(--color-emerald);
   }
 }
