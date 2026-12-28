@@ -16,8 +16,8 @@ export const SCHEDULE_DAYS = [
   { day: 7, name: "Sunday" },
 ];
 
-/** The next date with this day and hour in the time zone, as YYYY-MM-DD. */
-export function nextScheduledDate({ day, hour, timeZone }: Omit<Schedule, "enabled">, now: Date): string {
+/** The calendar date, the day of the week (7 is Sunday) and the hour in a time zone. */
+export function readLocalTime(now: Date, timeZone: string): { date: Date; day: number; hour: number } {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone,
     year: "numeric",
@@ -30,8 +30,15 @@ export function nextScheduledDate({ day, hour, timeZone }: Omit<Schedule, "enabl
 
   // The user's calendar date, kept in UTC so that adding days never crosses a clock change.
   const date = new Date(Date.UTC(read("year"), read("month") - 1, read("day")));
-  let daysLeft = (day - date.getUTCDay() + 7) % 7;
-  if (daysLeft === 0 && read("hour") >= hour) daysLeft = 7;
+  return { date, day: date.getUTCDay() || 7, hour: read("hour") };
+}
+
+/** The next date with this day and hour in the time zone, as YYYY-MM-DD. */
+export function nextScheduledDate({ day, hour, timeZone }: Omit<Schedule, "enabled">, now: Date): string {
+  const local = readLocalTime(now, timeZone);
+  let daysLeft = (day - local.day + 7) % 7;
+  if (daysLeft === 0 && local.hour >= hour) daysLeft = 7;
+  const { date } = local;
   date.setUTCDate(date.getUTCDate() + daysLeft);
   return date.toISOString().slice(0, 10);
 }

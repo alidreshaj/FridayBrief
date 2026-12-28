@@ -21,6 +21,16 @@ export async function createSupabaseClient() {
   });
 }
 
+/**
+ * Connects as the scheduled job, which works for all users while nobody is signed in.
+ * Row Level Security does not apply to the secret key, so only src/services/scheduled-drafts.ts may use it.
+ */
+export function createJobClient() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 /** Connects as a visitor who is not signed in, whoever opens the page. */
 export function createVisitorClient() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {

@@ -1,17 +1,11 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Client, Commit, Project, Report, ReportContent, ReportStatus, SharedReport, User } from "@/types/models";
 import type { Schedule } from "@/types/schedule";
-import type {
-  ClientRepository,
-  CommitRepository,
-  ProjectRepository,
-  ReportRepository,
-  ScheduleRepository,
-  UserRepository,
-} from "./interfaces";
-import { createSupabaseClient, createVisitorClient } from "./supabase-client";
+import type { Repositories } from "./interfaces";
+import { createVisitorClient } from "./supabase-client";
 
-// Reads and saves in the Supabase database. Row Level Security also checks every
-// request there, so a user never reaches the rows of someone else.
+// Reads and saves in the Supabase database. Row Level Security also checks every request
+// of a user there, so they never reach the rows of someone else.
 
 type UserRow = { id: string; name: string; email: string; github_username: string; created_at: string };
 type ClientRow = { id: string; user_id: string; name: string; language: string; created_at: string };
@@ -35,177 +29,189 @@ type SharedReportRow = { language: string; author_name: string; expires_at: stri
   | { client_name: null; week_start: null; content: null }
 );
 
-export const userRepository: UserRepository = {
-  async findById(id) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
-    if (error) throw databaseError(error);
-    return data && toUser(data);
-  },
-};
+/** All repositories, using the given connection: as the signed-in user, or as the scheduled job. */
+export function createRepositories(connect: () => Promise<SupabaseClient> | SupabaseClient): Repositories {
+  return {
+    userRepository: {
+      async findById(id) {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("users").select("*").eq("id", id).maybeSingle();
+        if (error) throw databaseError(error);
+        return data && toUser(data);
+      },
+    },
 
-export const clientRepository: ClientRepository = {
-  async listByUser(userId) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("clients").select("*").eq("user_id", userId).order("created_at");
-    if (error) throw databaseError(error);
-    return data.map(toClient);
-  },
+    clientRepository: {
+      async listByUser(userId) {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("clients").select("*").eq("user_id", userId).order("created_at");
+        if (error) throw databaseError(error);
+        return data.map(toClient);
+      },
 
-  async findById(id) {
-    if (!isUuid(id)) return null;
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
-    if (error) throw databaseError(error);
-    return data && toClient(data);
-  },
+      async findById(id) {
+        if (!isUuid(id)) return null;
+        const supabase = await connect();
+        const { data, error } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
+        if (error) throw databaseError(error);
+        return data && toClient(data);
+      },
 
-  async add(client) {
-    const supabase = await createSupabaseClient();
-    const row: ClientRow = {
-      id: client.id,
-      user_id: client.userId,
-      name: client.name,
-      language: client.language,
-      created_at: client.createdAt,
-    };
-    const { error } = await supabase.from("clients").insert(row);
-    if (error) throw databaseError(error);
-  },
-};
+      async add(client) {
+        const supabase = await connect();
+        const row: ClientRow = {
+          id: client.id,
+          user_id: client.userId,
+          name: client.name,
+          language: client.language,
+          created_at: client.createdAt,
+        };
+        const { error } = await supabase.from("clients").insert(row);
+        if (error) throw databaseError(error);
+      },
+    },
 
-export const projectRepository: ProjectRepository = {
-  async listByClient(clientId) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("projects").select("*").eq("client_id", clientId).order("created_at");
-    if (error) throw databaseError(error);
-    return data.map(toProject);
-  },
+    projectRepository: {
+      async listByClient(clientId) {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("projects").select("*").eq("client_id", clientId).order("created_at");
+        if (error) throw databaseError(error);
+        return data.map(toProject);
+      },
 
-  async add(project) {
-    const supabase = await createSupabaseClient();
-    const row: ProjectRow = {
-      id: project.id,
-      client_id: project.clientId,
-      repo_name: project.repoName,
-      created_at: project.createdAt,
-    };
-    const { error } = await supabase.from("projects").insert(row);
-    if (error) throw databaseError(error);
-  },
-};
+      async add(project) {
+        const supabase = await connect();
+        const row: ProjectRow = {
+          id: project.id,
+          client_id: project.clientId,
+          repo_name: project.repoName,
+          created_at: project.createdAt,
+        };
+        const { error } = await supabase.from("projects").insert(row);
+        if (error) throw databaseError(error);
+      },
+    },
 
-export const commitRepository: CommitRepository = {
-  async listByProjectSince(projectId, since) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase
-      .from("commits")
-      .select("*")
-      .eq("project_id", projectId)
-      .gte("committed_at", since.toISOString())
-      .order("committed_at", { ascending: false });
-    if (error) throw databaseError(error);
-    return data.map(toCommit);
-  },
+    commitRepository: {
+      async listByProjectSince(projectId, since) {
+        const supabase = await connect();
+        const { data, error } = await supabase
+          .from("commits")
+          .select("*")
+          .eq("project_id", projectId)
+          .gte("committed_at", since.toISOString())
+          .order("committed_at", { ascending: false });
+        if (error) throw databaseError(error);
+        return data.map(toCommit);
+      },
 
-  async addNew(commits) {
-    if (commits.length === 0) return 0;
-    const supabase = await createSupabaseClient();
-    const rows = commits.map(
-      (commit): CommitRow => ({
-        id: commit.id,
-        project_id: commit.projectId,
-        sha: commit.sha,
-        message: commit.message,
-        committed_at: commit.committedAt,
-      }),
-    );
-    // The database skips a commit that the project already has, and returns only the new ones.
-    const { data, error } = await supabase
-      .from("commits")
-      .upsert(rows, { onConflict: "project_id,sha", ignoreDuplicates: true })
-      .select("id");
-    if (error) throw databaseError(error);
-    return data.length;
-  },
-};
+      async addNew(commits) {
+        if (commits.length === 0) return 0;
+        const supabase = await connect();
+        const rows = commits.map(
+          (commit): CommitRow => ({
+            id: commit.id,
+            project_id: commit.projectId,
+            sha: commit.sha,
+            message: commit.message,
+            committed_at: commit.committedAt,
+          }),
+        );
+        // The database skips a commit that the project already has, and returns only the new ones.
+        const { data, error } = await supabase
+          .from("commits")
+          .upsert(rows, { onConflict: "project_id,sha", ignoreDuplicates: true })
+          .select("id");
+        if (error) throw databaseError(error);
+        return data.length;
+      },
+    },
 
-export const reportRepository: ReportRepository = {
-  async listByClient(clientId) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("reports").select("*").eq("client_id", clientId);
-    if (error) throw databaseError(error);
-    return data.map(toReport);
-  },
+    reportRepository: {
+      async listByClient(clientId) {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("reports").select("*").eq("client_id", clientId);
+        if (error) throw databaseError(error);
+        return data.map(toReport);
+      },
 
-  async findById(id) {
-    if (!isUuid(id)) return null;
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
-    if (error) throw databaseError(error);
-    return data && toReport(data);
-  },
+      async findById(id) {
+        if (!isUuid(id)) return null;
+        const supabase = await connect();
+        const { data, error } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
+        if (error) throw databaseError(error);
+        return data && toReport(data);
+      },
 
-  async findShared(token) {
-    if (!isUuid(token)) return null;
-    // Visitors cannot read the tables, only this one function in the database.
-    const { data, error } = await createVisitorClient()
-      .rpc("get_shared_report", { token })
-      .maybeSingle<SharedReportRow>();
-    if (error) throw databaseError(error);
-    return data && toSharedReport(data);
-  },
+      async findShared(token) {
+        if (!isUuid(token)) return null;
+        // Visitors cannot read the tables, only this one function in the database.
+        const { data, error } = await createVisitorClient()
+          .rpc("get_shared_report", { token })
+          .maybeSingle<SharedReportRow>();
+        if (error) throw databaseError(error);
+        return data && toSharedReport(data);
+      },
 
-  async add(report) {
-    const supabase = await createSupabaseClient();
-    const row: ReportRow = {
-      id: report.id,
-      client_id: report.clientId,
-      week_start: report.weekStart,
-      content: report.content,
-      status: report.status,
-      share_token: report.shareToken,
-      expires_at: report.expiresAt,
-    };
-    const { error } = await supabase.from("reports").insert(row);
-    if (error) throw databaseError(error);
-  },
+      async add(report) {
+        const supabase = await connect();
+        const row: ReportRow = {
+          id: report.id,
+          client_id: report.clientId,
+          week_start: report.weekStart,
+          content: report.content,
+          status: report.status,
+          share_token: report.shareToken,
+          expires_at: report.expiresAt,
+        };
+        const { error } = await supabase.from("reports").insert(row);
+        if (error) throw databaseError(error);
+      },
 
-  async update(report) {
-    const supabase = await createSupabaseClient();
-    const changes: Omit<ReportRow, "id" | "client_id" | "week_start"> = {
-      content: report.content,
-      status: report.status,
-      share_token: report.shareToken,
-      expires_at: report.expiresAt,
-    };
-    // single() fails when no row was changed, so a lost change never looks saved.
-    const { error } = await supabase.from("reports").update(changes).eq("id", report.id).select("id").single();
-    if (error) throw databaseError(error);
-  },
-};
+      async update(report) {
+        const supabase = await connect();
+        const changes: Omit<ReportRow, "id" | "client_id" | "week_start"> = {
+          content: report.content,
+          status: report.status,
+          share_token: report.shareToken,
+          expires_at: report.expiresAt,
+        };
+        // single() fails when no row was changed, so a lost change never looks saved.
+        const { error } = await supabase.from("reports").update(changes).eq("id", report.id).select("id").single();
+        if (error) throw databaseError(error);
+      },
+    },
 
-export const scheduleRepository: ScheduleRepository = {
-  async findByUser(userId) {
-    const supabase = await createSupabaseClient();
-    const { data, error } = await supabase.from("schedules").select("*").eq("user_id", userId).maybeSingle();
-    if (error) throw databaseError(error);
-    return data && toSchedule(data);
-  },
+    scheduleRepository: {
+      async findByUser(userId) {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("schedules").select("*").eq("user_id", userId).maybeSingle();
+        if (error) throw databaseError(error);
+        return data && toSchedule(data);
+      },
 
-  async save(userId, schedule) {
-    const supabase = await createSupabaseClient();
-    const row: ScheduleRow = {
-      user_id: userId,
-      enabled: schedule.enabled,
-      day: schedule.day,
-      hour: schedule.hour,
-      time_zone: schedule.timeZone,
-    };
-    const { error } = await supabase.from("schedules").upsert(row);
-    if (error) throw databaseError(error);
-  },
-};
+      async listEnabled() {
+        const supabase = await connect();
+        const { data, error } = await supabase.from("schedules").select("*").eq("enabled", true);
+        if (error) throw databaseError(error);
+        return data.map((row) => ({ userId: row.user_id, schedule: toSchedule(row) }));
+      },
+
+      async save(userId, schedule) {
+        const supabase = await connect();
+        const row: ScheduleRow = {
+          user_id: userId,
+          enabled: schedule.enabled,
+          day: schedule.day,
+          hour: schedule.hour,
+          time_zone: schedule.timeZone,
+        };
+        const { error } = await supabase.from("schedules").upsert(row);
+        if (error) throw databaseError(error);
+      },
+    },
+  };
+}
 
 // The database uses snake_case names, the app camelCase.
 

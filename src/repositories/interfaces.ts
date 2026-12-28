@@ -33,6 +33,17 @@ export interface ReportRepository {
 
 export interface ScheduleRepository {
   findByUser(userId: string): Promise<Schedule | null>;
+  /** The schedules of all users that are turned on. */
+  listEnabled(): Promise<{ userId: string; schedule: Schedule }[]>;
   /** Adds the user's schedule, or replaces the one they have. */
   save(userId: string, schedule: Schedule): Promise<void>;
 }
+
+export type Repositories = {
+  userRepository: UserRepository;
+  clientRepository: ClientRepository;
+  projectRepository: ProjectRepository;
+  commitRepository: CommitRepository;
+  reportRepository: ReportRepository;
+  scheduleRepository: ScheduleRepository;
+};

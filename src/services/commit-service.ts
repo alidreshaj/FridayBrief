@@ -1,6 +1,7 @@
 import { listCommits, type GitHubCommit } from "@/integrations/github";
 import { commitRepository, userRepository } from "@/repositories";
-import type { Project } from "@/types/models";
+import type { Repositories } from "@/repositories/interfaces";
+import type { Project, User } from "@/types/models";
 import { listClients } from "./client-service";
 import { getCurrentUserId } from "./current-user";
 import { startOfWeek } from "./week";
@@ -18,18 +19,29 @@ export async function updateWeekCommits(): Promise<CommitUpdate> {
   const projects = (await listClients()).flatMap((client) => client.projects);
   if (projects.length === 0) return { added: 0, errors: ["Link a repository to a client first."] };
 
+  const user = await userRepository.findById(await getCurrentUserId());
+  if (!user) return { added: 0, errors: ["User not found."] };
+
   // One repository that fails must not stop the others.
-  const results = await Promise.all(projects.map((project) => updateProjectCommits(project, monday)));
+  const results = await Promise.all(
+    projects.map((project) => updateProjectCommits(project, user, monday, { commitRepository })),
+  );
   return {
     added: results.reduce((sum, { added }) => sum + added, 0),
     errors: results.flatMap(({ error }) => error ?? []),
   };
 }
 
-async function updateProjectCommits(project: Project, since: Date): Promise<{ added: number; error?: string }> {
+/** Copies the user's own commits in one repository. The caller chooses the repositories to save with. */
+export async function updateProjectCommits(
+  project: Project,
+  user: User,
+  since: Date,
+  { commitRepository }: Pick<Repositories, "commitRepository">,
+): Promise<{ added: number; error?: string }> {
   let result: GitHubCommits;
   try {
-    result = await readGitHubCommits(project.repoName, since);
+    result = await readGitHubCommits(project.repoName, user, since);
   } catch (error) {
     console.error(error);
     return { added: 0, error: `Could not reach GitHub for ${project.repoName}. Try again in a moment.` };
@@ -45,23 +57,21 @@ async function updateProjectCommits(project: Project, since: Date): Promise<{ ad
 type GitHubCommits = { commits: GitHubCommit[]; error?: undefined } | { error: string };
 
 /**
- * Reads the current user's own commits in a repository, straight from GitHub.
+ * Reads the user's own commits in a repository, straight from GitHub.
  * `repoName` is "owner/name", or only "name" for a repository in the user's own account.
  */
-async function readGitHubCommits(repoName: string, since: Date): Promise<GitHubCommits> {
+async function readGitHubCommits(repoName: string, user: User, since: Date): Promise<GitHubCommits> {
   // The name GitHub confirmed at sign-up. It comes from the database, where users cannot change it.
-  const user = await userRepository.findById(await getCurrentUserId());
-  if (!user) return { error: "User not found." };
-
+  const { githubUsername } = user;
   const parts = repoName.split("/");
-  const [owner, repo] = parts.length === 1 ? [user.githubUsername, parts[0]] : parts;
+  const [owner, repo] = parts.length === 1 ? [githubUsername, parts[0]] : parts;
   // The app can read every account that installed it, so without this check
   // a user could read the private repositories of someone else.
-  if (parts.length > 2 || owner.toLowerCase() !== user.githubUsername.toLowerCase()) {
+  if (parts.length > 2 || owner.toLowerCase() !== githubUsername.toLowerCase()) {
     return { error: `${repoName} is not in your GitHub account.` };
   }
 
-  const commits = await listCommits(owner, repo, user.githubUsername, since);
+  const commits = await listCommits(owner, repo, githubUsername, since);
   if (!commits) return { error: `FridayBrief may not read ${repoName}. Check the name and allow it on GitHub.` };
   return { commits };
 }
