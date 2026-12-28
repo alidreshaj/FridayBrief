@@ -73,7 +73,7 @@ function NothingToReview({ dashboard: { clientWeeks, weekStart } }: { dashboard:
   return (
     <Message
       title="No drafts waiting for you."
-      text="There are commits this week without a report. A draft shows up here as soon as it is written."
+      text="There are commits this week without a report. Find the client under “Also this week” and choose “Write draft”."
     />
   );
 }

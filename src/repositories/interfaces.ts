@@ -26,5 +26,6 @@ export interface ReportRepository {
   findById(id: string): Promise<Report | null>;
   /** Works without signing in, for the client who opens the link. */
   findShared(token: string): Promise<SharedReport | null>;
+  add(report: Report): Promise<void>;
   update(report: Report): Promise<void>;
 }

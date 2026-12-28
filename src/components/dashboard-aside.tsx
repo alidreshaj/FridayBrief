@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ClientWeek } from "@/services/dashboard-service";
 import type { ReportWithClient } from "@/services/report-service";
-import { commitTitle, formatWeek } from "./format";
+import { commitTitle } from "@/types/commits";
+import { formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
+import { WriteDraft } from "./write-draft";
 
 const heading = "mb-2 font-serif text-[25px] tracking-tight";
 
@@ -44,6 +46,7 @@ export function AlsoThisWeek({ clientWeeks }: { clientWeeks: ClientWeek[] }) {
                   {projects.length > 0 ? "No commits this week." : "No repository linked yet."}
                 </p>
               )}
+              {!report && commits.length > 0 && <WriteDraft clientId={client.id} clientName={client.name} />}
             </li>
           );
         })}

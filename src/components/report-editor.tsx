@@ -85,6 +85,9 @@ export function ReportEditor({ report, commits, clientName, language, languageNa
 
       <aside className="flex flex-col gap-3.5 self-start xl:sticky xl:top-6">
         <h2 className="font-serif text-[25px] tracking-tight">Ready to approve?</h2>
+        <p className="text-ink-soft">
+          Write in {languageName}, in words {clientName} understands.
+        </p>
         <p className="text-ink-soft">Approving locks the report and creates a link for {clientName}.</p>
         {errors?.message && (
           <p role="alert" className="font-medium text-error">

@@ -152,6 +152,21 @@ export const reportRepository: ReportRepository = {
     return data && toSharedReport(data);
   },
 
+  async add(report) {
+    const supabase = await createSupabaseClient();
+    const row: ReportRow = {
+      id: report.id,
+      client_id: report.clientId,
+      week_start: report.weekStart,
+      content: report.content,
+      status: report.status,
+      share_token: report.shareToken,
+      expires_at: report.expiresAt,
+    };
+    const { error } = await supabase.from("reports").insert(row);
+    if (error) throw databaseError(error);
+  },
+
   async update(report) {
     const supabase = await createSupabaseClient();
     const changes: Omit<ReportRow, "id" | "client_id" | "week_start"> = {

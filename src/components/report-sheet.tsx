@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { commitTitle } from "@/types/commits";
 import type { Commit, Report, ReportStatus } from "@/types/models";
-import { commitTitle, formatWeek } from "./format";
+import { formatWeek } from "./format";
 import { StatusBadge } from "./status-badge";
 
 // The "letter": commits in the left margin, report text on a sheet of paper.
@@ -51,11 +52,17 @@ type TextProps = {
 export function ReportText({ report, commits, language }: TextProps) {
   return (
     <>
-      <SheetRow>
-        <p lang={language} className="py-3 font-serif text-[25px] leading-tight tracking-tight break-words md:text-[32px]">
-          {report.content.summary}
-        </p>
-      </SheetRow>
+      {/* A new draft has no summary yet. */}
+      {report.content.summary && (
+        <SheetRow>
+          <p
+            lang={language}
+            className="py-3 font-serif text-[25px] leading-tight tracking-tight break-words md:text-[32px]"
+          >
+            {report.content.summary}
+          </p>
+        </SheetRow>
+      )}
       {report.content.sections.map((section, index) => (
         <SheetRow key={section.title} margin={<CommitList commits={commits[index]} />}>
           <h2>

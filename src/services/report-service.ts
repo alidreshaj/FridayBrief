@@ -6,6 +6,8 @@ import {
 } from "@/repositories";
 import type { Client, Commit, Report, SharedReport } from "@/types/models";
 import { getCurrentUserId } from "./current-user";
+import { writeDraft } from "./draft-writer";
+import { startOfWeek } from "./week";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SHARE_LINK_DAYS = 30;
@@ -50,6 +52,45 @@ export async function listSectionCommits(report: Report): Promise<Commit[][]> {
       return commits.filter((commit) => new Date(commit.committedAt) < weekEnd);
     }),
   );
+}
+
+/**
+ * Writes this week's draft for a client from the saved commits.
+ * There is one report per week, so if it already exists, returns that one unchanged.
+ */
+export async function createDraft(
+  clientId: string,
+): Promise<{ reportId: string; error?: undefined } | { error: string }> {
+  const userId = await getCurrentUserId();
+  const client = await clientRepository.findById(clientId);
+  if (!client || client.userId !== userId) return { error: "Client not found." };
+
+  const monday = startOfWeek(new Date());
+  const weekStart = monday.toISOString().slice(0, 10);
+  const existing = (await reportRepository.listByClient(clientId)).find((report) => report.weekStart === weekStart);
+  if (existing) return { reportId: existing.id };
+
+  const projects = await projectRepository.listByClient(clientId);
+  const work = await Promise.all(
+    projects.map(async (project) => ({
+      project,
+      commits: await commitRepository.listByProjectSince(project.id, monday),
+    })),
+  );
+  const content = writeDraft(work);
+  if (content.sections.length === 0) return { error: "There are no commits to write about this week." };
+
+  const report: Report = {
+    id: crypto.randomUUID(),
+    clientId,
+    weekStart,
+    content,
+    status: "draft",
+    shareToken: null,
+    expiresAt: null,
+  };
+  await reportRepository.add(report);
+  return { reportId: report.id };
 }
 
 /**
