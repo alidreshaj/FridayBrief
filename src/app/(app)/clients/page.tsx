@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { AddClientForm } from "@/components/add-client-form";
 import { AddRepositoryForm } from "@/components/add-repository-form";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { listClients } from "@/services/client-service";
 import { findLanguage } from "@/types/languages";
+import { deleteClientAction, removeRepositoryAction } from "./actions";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -33,12 +35,32 @@ export default async function ClientsPage() {
                   </h2>
                   <p className="mt-1.5 text-ink-soft">Reads in {findLanguage(client.language)?.name}</p>
                 </div>
-                <ul className="min-w-0 font-mono text-sm leading-7 break-all">
+                <ul className="min-w-0 font-mono text-sm">
                   {client.projects.map((project) => (
-                    <li key={project.id}>{project.repoName}</li>
+                    <li key={project.id} className="flex items-center gap-5 md:justify-end">
+                      <span className="min-w-0 break-all">{project.repoName}</span>
+                      <ConfirmDelete
+                        label="Remove"
+                        ariaLabel={`Remove ${project.repoName}`}
+                        title={`Remove ${project.repoName}?`}
+                        description={`Its commits will no longer go into reports for ${client.name}. Reports you already have keep their text. Nothing changes on GitHub.`}
+                        confirmLabel="Remove repository"
+                        action={removeRepositoryAction.bind(null, project.id)}
+                      />
+                    </li>
                   ))}
                 </ul>
-                <AddRepositoryForm clientId={client.id} clientName={client.name} />
+                <div className="flex w-full flex-wrap items-start justify-between gap-x-8">
+                  <AddRepositoryForm clientId={client.id} clientName={client.name} />
+                  <ConfirmDelete
+                    label="Delete client"
+                    ariaLabel={`Delete ${client.name}`}
+                    title={`Delete ${client.name}?`}
+                    description="All their reports and saved commits are deleted too, and links you sent them stop working. This cannot be undone. Nothing changes on GitHub."
+                    confirmLabel="Delete client"
+                    action={deleteClientAction.bind(null, client.id)}
+                  />
+                </div>
               </li>
             ))}
           </ul>

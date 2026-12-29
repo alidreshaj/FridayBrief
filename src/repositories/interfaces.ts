@@ -9,11 +9,15 @@ export interface ClientRepository {
   listByUser(userId: string): Promise<Client[]>;
   findById(id: string): Promise<Client | null>;
   add(client: Client): Promise<void>;
+  /** Also deletes the client's projects, commits and reports. */
+  remove(id: string): Promise<void>;
 }
 
 export interface ProjectRepository {
   listByClient(clientId: string): Promise<Project[]>;
   add(project: Project): Promise<void>;
+  /** Also deletes the project's commits. */
+  remove(id: string): Promise<void>;
 }
 
 export interface CommitRepository {

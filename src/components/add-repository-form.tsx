@@ -19,7 +19,7 @@ export function AddRepositoryForm({ clientId, clientName }: { clientId: string; 
   }
 
   return (
-    <details className="w-full">
+    <details className="min-w-0 flex-1 basis-64">
       <summary className="flex min-h-11 w-fit cursor-pointer items-center underline underline-offset-4 hover:text-emerald">
         Add repository
       </summary>

@@ -66,3 +66,15 @@ export async function addRepository(clientId: string, repoName: string): Promise
   });
   return null;
 }
+
+/** Deletes a client with their repositories, commits and reports. Does nothing if it is not the user's client. */
+export async function deleteClient(clientId: string): Promise<void> {
+  const clients = await listClients();
+  if (clients.some((client) => client.id === clientId)) await clientRepository.remove(clientId);
+}
+
+/** Unlinks a repository from its client. Reports that were already written keep their text. */
+export async function removeRepository(projectId: string): Promise<void> {
+  const projects = (await listClients()).flatMap((client) => client.projects);
+  if (projects.some((project) => project.id === projectId)) await projectRepository.remove(projectId);
+}

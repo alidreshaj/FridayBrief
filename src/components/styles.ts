@@ -7,5 +7,8 @@ export const primaryButton = `${button} min-h-13 border-emerald bg-emerald px-6 
 
 export const secondaryButton = `${button} min-h-11 border-ink px-4 text-[15px] hover:bg-hover`;
 
+/** For the last step before something is deleted. */
+export const dangerButton = `${button} min-h-11 border-error bg-error px-4 text-[15px] whitespace-nowrap text-sheet hover:brightness-90`;
+
 export const field =
   "w-full rounded border border-line-strong bg-sheet px-3.5 font-normal hover:border-ink aria-invalid:border-2 aria-invalid:border-error";

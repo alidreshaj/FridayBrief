@@ -69,6 +69,13 @@ export function createRepositories(connect: () => Promise<SupabaseClient> | Supa
         const { error } = await supabase.from("clients").insert(row);
         if (error) throw databaseError(error);
       },
+
+      async remove(id) {
+        const supabase = await connect();
+        // single() fails when no row was deleted, so a failed delete never looks done.
+        const { error } = await supabase.from("clients").delete().eq("id", id).select("id").single();
+        if (error) throw databaseError(error);
+      },
     },
 
     projectRepository: {
@@ -88,6 +95,13 @@ export function createRepositories(connect: () => Promise<SupabaseClient> | Supa
           created_at: project.createdAt,
         };
         const { error } = await supabase.from("projects").insert(row);
+        if (error) throw databaseError(error);
+      },
+
+      async remove(id) {
+        const supabase = await connect();
+        // single() fails when no row was deleted, so a failed delete never looks done.
+        const { error } = await supabase.from("projects").delete().eq("id", id).select("id").single();
         if (error) throw databaseError(error);
       },
     },
