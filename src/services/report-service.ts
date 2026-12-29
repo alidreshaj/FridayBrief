@@ -164,6 +164,16 @@ export async function approveReport(id: string): Promise<ApprovalErrors | null> 
   return null;
 }
 
+/**
+ * Turns an approved report back into a draft. Its link stops working at once, because a
+ * client never sees a draft. The next approval creates a new link.
+ */
+export async function reopenReport(id: string): Promise<void> {
+  const found = await getReport(id);
+  if (!found || found.report.status === "draft") return;
+  await reportRepository.update({ ...found.report, status: "draft", shareToken: null, expiresAt: null });
+}
+
 export function isLinkExpired(report: Report): boolean {
   return report.expiresAt !== null && new Date(report.expiresAt) <= new Date();
 }

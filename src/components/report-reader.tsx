@@ -1,4 +1,6 @@
+import { reopenReportAction } from "@/app/(app)/reports/[id]/actions";
 import type { Commit, Report } from "@/types/models";
+import { ConfirmButton } from "./confirm-button";
 import { CopyLink } from "./copy-link";
 import { formatDate } from "./format";
 import { ReportSheet, ReportText } from "./report-sheet";
@@ -49,6 +51,17 @@ export function ReportReader({ report, commits, clientName, language, languageNa
             <p className="text-ink-soft">The link expires on {expiresOn}.</p>
           </>
         )}
+        <div className="mt-2 border-t border-line pt-3">
+          <ConfirmButton
+            label="Edit again"
+            title="Edit this report again?"
+            description={`It becomes a draft, and the link you have now stops working. When you approve it again, you get a new link for ${clientName}. A PDF you already sent stays as it is.`}
+            confirmLabel="Edit again"
+            pendingLabel="Opening…"
+            className="min-h-11 cursor-pointer font-medium underline underline-offset-4 hover:text-emerald"
+            action={reopenReportAction.bind(null, report.id)}
+          />
+        </div>
       </aside>
     </div>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { AddClientForm } from "@/components/add-client-form";
 import { AddRepositoryForm } from "@/components/add-repository-form";
-import { ConfirmDelete } from "@/components/confirm-delete";
+import { ConfirmButton } from "@/components/confirm-button";
 import { listClients } from "@/services/client-service";
 import { findLanguage } from "@/types/languages";
 import { deleteClientAction, removeRepositoryAction } from "./actions";
@@ -39,12 +39,14 @@ export default async function ClientsPage() {
                   {client.projects.map((project) => (
                     <li key={project.id} className="flex items-center gap-5 md:justify-end">
                       <span className="min-w-0 break-all">{project.repoName}</span>
-                      <ConfirmDelete
+                      <ConfirmButton
                         label="Remove"
                         ariaLabel={`Remove ${project.repoName}`}
                         title={`Remove ${project.repoName}?`}
                         description={`Its commits will no longer go into reports for ${client.name}. Reports you already have keep their text. Nothing changes on GitHub.`}
                         confirmLabel="Remove repository"
+                        pendingLabel="Removing…"
+                        danger
                         action={removeRepositoryAction.bind(null, project.id)}
                       />
                     </li>
@@ -52,12 +54,14 @@ export default async function ClientsPage() {
                 </ul>
                 <div className="flex w-full flex-wrap items-start justify-between gap-x-8">
                   <AddRepositoryForm clientId={client.id} clientName={client.name} />
-                  <ConfirmDelete
+                  <ConfirmButton
                     label="Delete client"
                     ariaLabel={`Delete ${client.name}`}
                     title={`Delete ${client.name}?`}
                     description="All their reports and saved commits are deleted too, and links you sent them stop working. This cannot be undone. Nothing changes on GitHub."
                     confirmLabel="Delete client"
+                    pendingLabel="Deleting…"
+                    danger
                     action={deleteClientAction.bind(null, client.id)}
                   />
                 </div>

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { approveReport, updateReport, type ApprovalErrors } from "@/services/report-service";
+import { approveReport, reopenReport, updateReport, type ApprovalErrors } from "@/services/report-service";
 
 export type ReportFormState = { saved?: boolean; errors?: ApprovalErrors };
 
@@ -17,4 +17,9 @@ export async function submitReportAction(reportId: string, formData: FormData): 
   const errors = formData.get("intent") === "approve" ? await approveReport(reportId) : null;
   revalidatePath(`/reports/${reportId}`);
   return errors ? { errors } : { saved: true };
+}
+
+export async function reopenReportAction(id: string): Promise<void> {
+  await reopenReport(id);
+  revalidatePath(`/reports/${id}`);
 }
