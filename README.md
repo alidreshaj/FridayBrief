@@ -31,6 +31,7 @@ The screenshots use invented clients.
 - Tailwind CSS 4
 - [Supabase](https://supabase.com): PostgreSQL, sign-in with GitHub and Row Level Security
 - GitHub REST API, through a GitHub App
+- [Vitest](https://vitest.dev) for the tests
 
 ## Architecture
 
@@ -54,6 +55,7 @@ flowchart TD
 | `src/integrations` | Outside services, for now GitHub |
 | `src/types` | Shared types |
 | `supabase/migrations` | Tables, permissions and database functions |
+| `tests` | Tests of the rules, with in-memory data instead of Supabase and GitHub |
 
 ### Automatic drafts
 
@@ -69,7 +71,7 @@ A scheduler calls `GET /api/drafts` every hour. The job finds the users who chos
 
 ## Run it locally
 
-You need Node.js 20.9 or newer, a [Supabase](https://supabase.com) project and a GitHub account.
+You need Node.js 22.12 or newer, a [Supabase](https://supabase.com) project and a GitHub account.
 
 **1. Install**
 
@@ -115,6 +117,7 @@ curl -H "Authorization: Bearer <CRON_SECRET>" "http://localhost:3000/api/drafts?
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the app for development |
+| `npm test` | Runs the tests, without a database or internet |
 | `npm run lint` | Checks the code |
 | `npm run build` | Builds the production version |
 
@@ -126,10 +129,10 @@ curl -H "Authorization: Bearer <CRON_SECRET>" "http://localhost:3000/api/drafts?
 - Reading the week's commits
 - Drafts, editing, approval, client links and PDF
 - Drafts on a schedule, once something calls the job every hour
+- Tests of the rules: dates, drafts, approval, access and the scheduled job
 
 **Next**
 
-- Automated tests
 - AI that turns commits into plain sentences in the client's language
 - Going online, with the hourly call
 - Emails when a draft is ready

@@ -25,6 +25,7 @@ Me shtresa, në një projekt të vetëm Next.js:
 - `src/repositories/`: leximi dhe ruajtja e të dhënave
 - `src/integrations/`: GitHub, më vonë AI dhe email
 - `src/types/`: tipet
+- `tests/`: testet e rregullave, me të dhëna në memorie (pa Supabase dhe GitHub)
 
 Ekranet nuk flasin drejtpërdrejt me databazën ose AI-në, gjithmonë kalojnë nga services.
 
@@ -70,5 +71,6 @@ Tabela ai_usage vjen më vonë, mos e krijo tani.
 ## Komandat
 
 - `npm run dev`: nis aplikacionin
+- `npm test`: nis testet
 - `npm run lint`: kontrollon kodin
 - `npm run build`: ndërton versionin për prodhim
