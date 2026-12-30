@@ -89,7 +89,7 @@ export async function writeWeekDraft(
   const existing = (await reportRepository.listByClient(clientId)).find((report) => report.weekStart === weekStart);
   if (existing) return { reportId: existing.id, isNew: false };
 
-  const projects = await projectRepository.listByClient(clientId);
+  const projects = (await projectRepository.listByClient(clientId)).filter((project) => project.inReports);
   const work = await Promise.all(
     projects.map(async (project) => ({
       project,

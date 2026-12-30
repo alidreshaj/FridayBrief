@@ -62,6 +62,7 @@ export async function addRepository(clientId: string, repoName: string): Promise
     id: crypto.randomUUID(),
     clientId,
     repoName: trimmed,
+    inReports: true,
     createdAt: new Date().toISOString(),
   });
   return null;
@@ -71,6 +72,12 @@ export async function addRepository(clientId: string, repoName: string): Promise
 export async function deleteClient(clientId: string): Promise<void> {
   const clients = await listClients();
   if (clients.some((client) => client.id === clientId)) await clientRepository.remove(clientId);
+}
+
+/** Chooses whether a repository goes into new reports. Reports that were already written do not change. */
+export async function setInReports(projectId: string, inReports: boolean): Promise<void> {
+  const projects = (await listClients()).flatMap((client) => client.projects);
+  if (projects.some((project) => project.id === projectId)) await projectRepository.setInReports(projectId, inReports);
 }
 
 /** Unlinks a repository from its client. Reports that were already written keep their text. */

@@ -6,6 +6,7 @@ import {
   addRepository,
   deleteClient,
   removeRepository,
+  setInReports,
   type NewClientErrors,
 } from "@/services/client-service";
 
@@ -32,6 +33,11 @@ export async function addRepositoryAction(clientId: string, formData: FormData):
 
 export async function deleteClientAction(clientId: string): Promise<void> {
   await deleteClient(clientId);
+  revalidatePath("/clients");
+}
+
+export async function setInReportsAction(projectId: string, inReports: boolean): Promise<void> {
+  await setInReports(projectId, inReports);
   revalidatePath("/clients");
 }
 

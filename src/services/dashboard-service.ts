@@ -13,6 +13,7 @@ export type Draft = ReportWithClient & {
 
 export type ClientWeek = {
   client: Client;
+  /** The repositories that go into reports. */
   projects: (Project & { commits: Commit[] })[];
   /** This week's report, or null if there is none yet. */
   report: Report | null;
@@ -44,7 +45,7 @@ export async function getDashboard(): Promise<Dashboard> {
     clients.map(async ({ projects, ...client }) => ({
       client,
       projects: await Promise.all(
-        projects.map(async (project) => ({
+        projects.filter((project) => project.inReports).map(async (project) => ({
           ...project,
           commits: await commitRepository.listByProjectSince(project.id, monday),
         })),

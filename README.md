@@ -13,7 +13,7 @@ FridayBrief helps freelance developers tell their clients what they did this wee
 ## How it works
 
 1. **Add a client** and choose the language they read: English, German, French, Italian or Albanian.
-2. **Link their GitHub repositories.** One client can have several. They must belong to your own GitHub account, and only your own commits are read.
+2. **Link their GitHub repositories.** One client can have several. They must belong to your own GitHub account, and only your own commits are read. You choose which ones go into reports.
 3. **Get the draft.** Press a button, or choose a day and hour for automatic drafts.
 4. **Edit and approve.** The commits stay beside the text while you write.
 5. **Send it** as a link or as a PDF. An approved report can be opened for editing again, which stops the old link.

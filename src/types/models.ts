@@ -22,6 +22,8 @@ export type Project = {
   id: string;
   clientId: string;
   repoName: string;
+  /** Whether its commits go into new reports. */
+  inReports: boolean;
   createdAt: string;
 };
 

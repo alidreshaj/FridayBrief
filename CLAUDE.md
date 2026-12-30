@@ -36,7 +36,7 @@ Të dhëna prove, vetëm me dorë: `supabase/test-data/`.
 
 - users: id, name, email, github_username, ai_plan_price (fazë e mëvonshme), created_at
 - clients: id, user_id, name, language, created_at
-- projects: id, client_id, repo_name, created_at
+- projects: id, client_id, repo_name, in_reports, created_at
 - commits: id, project_id, sha, message, committed_at
 - reports: id, client_id, week_start, content (jsonb), status, share_token, expires_at
 - schedules: user_id, enabled, day (5–7, e premte–e diel), hour, time_zone

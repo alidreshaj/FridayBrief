@@ -3,9 +3,10 @@ import { connection } from "next/server";
 import { AddClientForm } from "@/components/add-client-form";
 import { AddRepositoryForm } from "@/components/add-repository-form";
 import { ConfirmButton } from "@/components/confirm-button";
+import { InReportsCheckbox } from "@/components/in-reports-checkbox";
 import { listClients } from "@/services/client-service";
 import { findLanguage } from "@/types/languages";
-import { deleteClientAction, removeRepositoryAction } from "./actions";
+import { deleteClientAction, removeRepositoryAction, setInReportsAction } from "./actions";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -37,18 +38,27 @@ export default async function ClientsPage() {
                 </div>
                 <ul className="min-w-0 font-mono text-sm">
                   {client.projects.map((project) => (
-                    <li key={project.id} className="flex items-center gap-5 md:justify-end">
-                      <span className="min-w-0 break-all">{project.repoName}</span>
-                      <ConfirmButton
-                        label="Remove"
-                        ariaLabel={`Remove ${project.repoName}`}
-                        title={`Remove ${project.repoName}?`}
-                        description={`Its commits will no longer go into reports for ${client.name}. Reports you already have keep their text. Nothing changes on GitHub.`}
-                        confirmLabel="Remove repository"
-                        pendingLabel="Removing…"
-                        danger
-                        action={removeRepositoryAction.bind(null, project.id)}
-                      />
+                    <li key={project.id} className="flex flex-wrap items-center gap-x-5 md:justify-end">
+                      <span className={`min-w-0 break-all ${project.inReports ? "" : "text-ink-muted"}`}>
+                        {project.repoName}
+                      </span>
+                      <div className="flex shrink-0 items-start gap-5">
+                        <InReportsCheckbox
+                          repoName={project.repoName}
+                          inReports={project.inReports}
+                          action={setInReportsAction.bind(null, project.id)}
+                        />
+                        <ConfirmButton
+                          label="Remove"
+                          ariaLabel={`Remove ${project.repoName}`}
+                          title={`Remove ${project.repoName}?`}
+                          description={`Its commits will no longer go into reports for ${client.name}. Reports you already have keep their text. Nothing changes on GitHub.`}
+                          confirmLabel="Remove repository"
+                          pendingLabel="Removing…"
+                          danger
+                          action={removeRepositoryAction.bind(null, project.id)}
+                        />
+                      </div>
                     </li>
                   ))}
                 </ul>

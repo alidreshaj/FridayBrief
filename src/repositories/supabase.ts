@@ -9,7 +9,7 @@ import { createVisitorClient } from "./supabase-client";
 
 type UserRow = { id: string; name: string; email: string; github_username: string; created_at: string };
 type ClientRow = { id: string; user_id: string; name: string; language: string; created_at: string };
-type ProjectRow = { id: string; client_id: string; repo_name: string; created_at: string };
+type ProjectRow = { id: string; client_id: string; repo_name: string; in_reports: boolean; created_at: string };
 type CommitRow = { id: string; project_id: string; sha: string; message: string; committed_at: string };
 type ReportRow = {
   id: string;
@@ -92,9 +92,18 @@ export function createRepositories(connect: () => Promise<SupabaseClient> | Supa
           id: project.id,
           client_id: project.clientId,
           repo_name: project.repoName,
+          in_reports: project.inReports,
           created_at: project.createdAt,
         };
         const { error } = await supabase.from("projects").insert(row);
+        if (error) throw databaseError(error);
+      },
+
+      async setInReports(id, inReports) {
+        const supabase = await connect();
+        const changes: Pick<ProjectRow, "in_reports"> = { in_reports: inReports };
+        // single() fails when no row was changed, so a lost change never looks saved.
+        const { error } = await supabase.from("projects").update(changes).eq("id", id).select("id").single();
         if (error) throw databaseError(error);
       },
 
@@ -244,7 +253,13 @@ function toClient(row: ClientRow): Client {
 }
 
 function toProject(row: ProjectRow): Project {
-  return { id: row.id, clientId: row.client_id, repoName: row.repo_name, createdAt: row.created_at };
+  return {
+    id: row.id,
+    clientId: row.client_id,
+    repoName: row.repo_name,
+    inReports: row.in_reports,
+    createdAt: row.created_at,
+  };
 }
 
 function toCommit(row: CommitRow): Commit {

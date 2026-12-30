@@ -16,6 +16,7 @@ export interface ClientRepository {
 export interface ProjectRepository {
   listByClient(clientId: string): Promise<Project[]>;
   add(project: Project): Promise<void>;
+  setInReports(id: string, inReports: boolean): Promise<void>;
   /** Also deletes the project's commits. */
   remove(id: string): Promise<void>;
 }

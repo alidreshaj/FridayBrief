@@ -13,11 +13,13 @@ export type CommitUpdate = {
   errors: string[];
 };
 
-/** Copies this week's commits from GitHub into the database, for every linked repository. */
+/** Copies this week's commits from GitHub into the database, for every repository that goes into reports. */
 export async function updateWeekCommits(): Promise<CommitUpdate> {
   const monday = startOfWeek(new Date());
-  const projects = (await listClients()).flatMap((client) => client.projects);
-  if (projects.length === 0) return { added: 0, errors: ["Link a repository to a client first."] };
+  const linked = (await listClients()).flatMap((client) => client.projects);
+  if (linked.length === 0) return { added: 0, errors: ["Link a repository to a client first."] };
+  const projects = linked.filter((project) => project.inReports);
+  if (projects.length === 0) return { added: 0, errors: ["Choose a repository for reports under Clients first."] };
 
   const user = await userRepository.findById(await getCurrentUserId());
   if (!user) return { added: 0, errors: ["User not found."] };

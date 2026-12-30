@@ -48,7 +48,8 @@ async function writeUserDrafts(userId: string, monday: Date): Promise<Outcome[]>
 }
 
 async function writeClientDraft(client: Client, user: User, monday: Date): Promise<Outcome> {
-  const projects = await jobRepositories.projectRepository.listByClient(client.id);
+  const linked = await jobRepositories.projectRepository.listByClient(client.id);
+  const projects = linked.filter((project) => project.inReports);
   const updates = await Promise.all(
     projects.map((project) => updateProjectCommits(project, user, monday, jobRepositories)),
   );

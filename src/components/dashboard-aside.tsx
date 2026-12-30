@@ -44,7 +44,7 @@ export function AlsoThisWeek({ clientWeeks }: { clientWeeks: ClientWeek[] }) {
                 ))
               ) : (
                 <p className="mt-1.5 text-ink-muted">
-                  {projects.length > 0 ? "No commits this week." : "No repository linked yet."}
+                  {projects.length > 0 ? "No commits this week." : "No repository to report on."}
                 </p>
               )}
               {!report && active.length > 0 && <WriteDraft clientId={client.id} clientName={client.name} />}
